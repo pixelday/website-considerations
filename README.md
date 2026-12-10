@@ -1,6 +1,6 @@
 # Website Considerations
 
-A checklist of modern website requirements. Category sections state principles; the [Detailed Checklist](#detailed-checklist) makes them verifiable. Markers: **R** = Required, **Rec** = Recommended, **C** = Conditional (condition stated). Last reviewed: December 2026.
+A checklist of modern website requirements. Category sections state principles while the [Detailed Checklist](#detailed-checklist) makes them verifiable. This is a reference for any kind of website on any stack, not a specification. Where a project's own documentation differs from this list, that documentation governs for the project.
 
 ## Table of Contents
 - [Development Process](#development-process)
@@ -22,6 +22,7 @@ A checklist of modern website requirements. Category sections state principles; 
 - [Performance & Optimization](#performance--optimization)
 - [Sustainability](#sustainability)
 - [Search & Discoverability](#search--discoverability)
+- [AI & Agents](#ai--agents)
 - [Social Media & Distribution](#social-media--distribution)
 - [Forms & Transactional Email](#forms--transactional-email)
 - [Third-Party Services & Embeds](#third-party-services--embeds)
@@ -35,6 +36,8 @@ A checklist of modern website requirements. Category sections state principles; 
 - [Detailed Checklist](#detailed-checklist)
 - [Future / On the Radar](#future--on-the-radar)
 - [Deliberately Skipped](#deliberately-skipped)
+- [Open questions](#open-questions)
+- [Caveats](#caveats)
 
 ---
 
@@ -86,6 +89,7 @@ A checklist of modern website requirements. Category sections state principles; 
 ## Accessibility
 - Website conforms to WCAG 2.2 Level AA
 - Content is usable with screen readers, keyboard-only input, voice control, zoom and captions
+- Downloadable documents (PDF, office files) are accessible too, or have an HTML equivalent
 - Semantic HTML first; ARIA only when native elements can't do the job
 - Color, contrast, text size, spacing and motion respect user needs and OS preferences
 - Accessibility is tested manually with real assistive technology, not only automated tools
@@ -130,6 +134,8 @@ A checklist of modern website requirements. Category sections state principles; 
 - HTTPS everywhere with automated certificate renewal; security headers are set
 - Third-party code is minimized, pinned, audited and integrity-checked
 - All accounts (registrar, DNS, host, CMS, analytics, repo) use 2FA, least privilege and a shared password manager
+- Account recovery is set up and tested before it is needed: recovery codes are kept offline, and no account's recovery mailbox depends on the domain or DNS that account controls
+- No secrets in the repository, the build output or client-side code; secret scanning is on, and deploy tokens are scoped and can be rotated
 - Domains and subdomains cannot be taken over (no dangling DNS; platform hostnames don't serve a duplicate site)
 - Forms are protected from abuse without punishing humans (see [Forms](#forms--transactional-email))
 - Vulnerabilities can be reported (security.txt) and there is an incident plan
@@ -137,8 +143,11 @@ A checklist of modern website requirements. Category sections state principles; 
 
 ## Privacy & Data Protection
 - Data collected is inventoried and minimized: what, why, lawful basis, where stored, who processes it, how long it is kept
+- The inventory includes what the host and CDN log in order to serve each request (IP addresses), even when the site itself collects nothing
 - Users understand how their data is used, in plain language
+- Every claim in the privacy policy matches what the served site does (e.g. "no cookies" is checked against real responses), and the policy changes in the same release as the behavior
 - Consent is obtained before non-essential storage or tracking (EU/UK); no banner is needed if nothing non-essential is set
+- Anything stored on the device (localStorage, IndexedDB, caches) is disclosed and can be cleared by the user, and the site still works when storage is blocked
 - Opt-out preference signals (Global Privacy Control) are honored where law requires
 - Sensitive data (health, children, precise location) is avoided or specially handled
 - Vendors have data-processing agreements; international transfers have a legal basis
@@ -149,6 +158,8 @@ A checklist of modern website requirements. Category sections state principles; 
 - Usage of any 3rd-party code libraries, fonts, media assets, etc. is compatible with their licenses, and attribution requirements are met
 - Content is not defamatory and does not infringe on anyone's rights (copyright, trademark)
 - Material complies with local law, including consumer protection and advertising rules
+- The accessibility laws that apply are identified by market and sector (e.g. the European Accessibility Act, the ADA, Section 508 and public-sector rules), not only the WCAG target
+- Regulated or legally required wording (disclosures, disclaimers, license numbers) is stored once, reviewed by a named person and kept as dated versions; legal pages carry an effective date and a change log
 - Privacy Policy, Terms, accessibility statement, copyright notice and (where required) imprint pages exist and are linked from every page
 - E-commerce, UGC, children's data and AI features trigger additional obligations (see [Conditional Features](#conditional-features))
 
@@ -159,6 +170,8 @@ A checklist of modern website requirements. Category sections state principles; 
 - CDNs are used where appropriate
 - Environments (local, preview, staging, production) are separated; non-production is not publicly indexable
 - Deploys are atomic and can be rolled back instantly
+- Every deploy can be identified on the live site (a build or commit marker), and a failed build is noticed: many hosts keep serving the previous version without an alert
+- Host configuration (headers, redirects, cache rules, build settings) is documented, and kept in the repository where the host allows
 - Custom back-end services are working correctly, are secure, and can handle the load
 - Any integration with 3rd-party services or APIs is working properly with minimal downtime and has a fallback
 
@@ -215,7 +228,20 @@ A checklist of modern website requirements. Category sections state principles; 
 - View layers do not use any tricks that might penalize search rankings
 - Content renders without client-side JavaScript or is verified to render for crawlers
 - Google Search Console and Bing Webmaster Tools are used to identify issues
+- Where the site represents a business, its off-site listings (map and search profiles, directories, review sites) give the same name, address, phone, hours and URL as the site and its structured data
+- Listings are claimed with logins the organization owns, kept in the third-party inventory and rechecked when a detail changes; entries nobody created (map data, data brokers, scraped directories) are checked for accuracy
 - An explicit AI-crawler policy exists (search, training, user-initiated fetches)
+
+## AI & Agents
+- AI meets a website in five roles: it reads the site, visits it for a person, produces content for it, runs as a feature on it and helps build it. Each is decided on purpose and revisited on the same cadence as the AI-crawler policy (see the recurring table)
+- **Reader**: The crawler policy in [Search & Discoverability](#search--discoverability) is set per class of crawler. `robots.txt` is a request, not a control: where the policy blocks, the host or CDN enforces it, and the two agree
+- Machine legibility is the same work as [Search & Discoverability](#search--discoverability) and [Accessibility](#accessibility): content in the served HTML, semantic markup, structured data and stable URLs
+- **Visitor**: Whether agents acting for a person are welcome is decided, and bot defenses, CAPTCHAs and terms of use match that decision. Core tasks can be completed through real links, buttons and labeled form fields
+- **Content**: Generated or machine-translated text, images and alt text are reviewed by a person who is accountable for them, disclosed where it matters (see [Ethics](#ethics)) and cleared for rights (see [Legal & Compliance](#legal--compliance))
+- **Feature**: see [Conditional Features](#conditional-features)
+- **Builder**: AI coding agents work under one written set of rules; a person reviews each change before it ships; what an agent may do without a person is decided; commit attribution for AI help is a decision, not a tool default
+- Whatever an agent reads while it works (web pages, dependencies, issue text) is treated as data, not instructions; private or client material goes to a model provider only under an agreement that covers it
+- AI crawlers and AI referrals are measured apart from people (see [Analytics & Measurement](#analytics--measurement)); standards still forming are tracked in [Future / On the Radar](#future--on-the-radar)
 
 ## Social Media & Distribution
 - Website is configured to be easily shared (Open Graph and X card tags, share images with alt text)
@@ -249,6 +275,7 @@ A checklist of modern website requirements. Category sections state principles; 
 ## Quality Assurance & Testing
 - Website has been thoroughly tested and determined to achieve the above goals
 - A browser/device matrix and an assistive-technology matrix are defined and tested
+- Key tasks have been tested with real users, including people who use assistive technology, and the findings acted on
 - Automated checks (HTML validation, links, accessibility, performance, visual regression) run in CI; manual testing covers the rest
 - Content has been proofread (see [Content](#content))
 - Any bugs that are uncovered are tracked, triaged, and fixed
@@ -282,6 +309,7 @@ A checklist of modern website requirements. Category sections state principles; 
 - **User-generated content**: moderation and reporting, DMCA agent (US) / DSA notice-and-action (EU), sanitization of uploaded SVG/HTML
 - **AI features**: disclosure that users are interacting with AI, prompt-injection and data-leak defenses, retention policy, cost limits, human escalation, EU AI Act transparency
 - **Children as audience**: COPPA / age-appropriate design codes, no profiling or targeted ads
+- **Custom back end or web app**: outside the scope of this list; apply an application-security standard such as OWASP ASVS (authorization, input handling, file uploads, rate limiting, logging) and plan database backups and migrations
 
 ## Project-specific
 - Any project-specific goals or considerations that are beyond the scope of this doc.
@@ -293,205 +321,219 @@ A checklist of modern website requirements. Category sections state principles; 
 ### 1. Required pages
 | Item | Mark | Verify |
 |---|---|---|
-| Home | R | — |
-| Custom 404 with real 404 status (noindex optional, no canonical) | R | `curl -sI https://site/nope` → `404` |
-| `/privacy-policy` | R | Footer link on every page |
-| `/terms` | Rec (R if transactions/accounts/UGC) | Footer link |
-| `/accessibility`: standard + level, known issues, feedback contact, date | R | Footer link |
-| HTML sitemap page linking every indexable page | Rec | Link checker |
-| Contact / About | Rec | — |
-| Imprint | C: business targeting DE/AT/CH | — |
-| Cookie policy | C: non-essential cookies | — |
-| 410, 500, 503 (`Retry-After`) pages | C: dynamic hosting | — |
+| Home | Required | — |
+| Custom 404 with real 404 status (noindex optional, no canonical) | Required | `curl -sI https://site/nope` → `404` |
+| `/privacy-policy` | Required | Footer link on every page |
+| `/terms` | Recommended (Required if transactions/accounts/UGC) | Footer link |
+| `/accessibility`: standard + level, known issues, feedback contact, date | Required | Footer link |
+| HTML sitemap page linking every indexable page | Recommended | Link checker |
+| Contact / About | Recommended | — |
+| Imprint | Conditional (business targeting DE/AT/CH) | — |
+| Cookie policy | Conditional (non-essential cookies) | — |
+| 410, 500, 503 (`Retry-After`) pages | Conditional (dynamic hosting) | — |
 
 ### 2. Root and `/.well-known/` files
 | File | Mark | Notes |
 |---|---|---|
-| `robots.txt` | R | Never `Disallow: /` on production; `Sitemap:` line; explicit AI-crawler rules |
-| `sitemap.xml` | R | Only indexable, canonical, 200 URLs; accurate `lastmod`; index file if >50,000 URLs/50 MB |
-| `/.well-known/security.txt` | R | `Contact:` + `Expires:` (<1 year) required; add `Canonical:`, `Preferred-Languages:`; renew yearly |
-| `favicon.ico` | R | Real ICO, 32×32 (+16×16 optional) |
-| `manifest.webmanifest` | R | `application/manifest+json` |
-| `_headers` / `_redirects` | C: Cloudflare Pages / Netlify | `_headers` doesn't apply to Functions responses; check rule limits |
-| Feeds | C: content stream | Autodiscovery `<link rel="alternate">` |
-| `/.well-known/gpc.json` | C: you honor GPC | `{"gpc": true, "lastUpdate": "YYYY-MM-DD"}` |
-| `apple-app-site-association`, `assetlinks.json` | C: native apps | — |
-| `ads.txt` | C: programmatic ads | — |
-| `llms.txt` | C: docs consumed by coding agents | Not an SEO/AI-visibility lever |
+| `robots.txt` | Required | Never `Disallow: /` on production; `Sitemap:` line; explicit AI-crawler rules |
+| `sitemap.xml` | Required | Only indexable, canonical, 200 URLs; accurate `lastmod`; index file if >50,000 URLs/50 MB |
+| `/.well-known/security.txt` | Required | `Contact:` + `Expires:` (<1 year) required; add `Canonical:`, `Preferred-Languages:`; renew yearly |
+| `favicon.ico` | Required | Real ICO, 32×32 (+16×16 optional) |
+| `manifest.webmanifest` | Required | `application/manifest+json` |
+| `_headers` / `_redirects` | Conditional (the host reads them, e.g. Cloudflare Workers and Pages, Netlify) | `_headers` doesn't apply to function responses; check rule limits |
+| Feeds | Conditional (content stream) | Autodiscovery `<link rel="alternate">` |
+| `/.well-known/gpc.json` | Conditional (you honor GPC) | `{"gpc": true, "lastUpdate": "YYYY-MM-DD"}` |
+| `apple-app-site-association`, `assetlinks.json` | Conditional (native apps) | — |
+| `ads.txt` | Conditional (programmatic ads) | — |
+| `llms.txt` | Conditional (docs consumed by coding agents) | Not an SEO/AI-visibility lever |
 
 ### 3. Icons and manifest
 | Item | Mark | Notes |
 |---|---|---|
-| `favicon.svg` with embedded `prefers-color-scheme: dark` | R | `<link rel="icon" href="/favicon.svg" type="image/svg+xml">` |
-| `<link rel="icon" href="/favicon.ico" sizes="32x32">` | R | — |
-| `apple-touch-icon.png` 180×180, opaque, padded | R | — |
-| `icon-192.png`, `icon-512.png` | R | `"purpose": "any"` |
-| `icon-mask.png` 512×512 `"purpose": "maskable"`, 409 px safe circle | C: Android installs | maskable.app |
-| `name`, `short_name`, `icons`, `start_url` | R | DevTools → Application → Manifest |
-| `id`, `scope`, `display`, `background_color`, `theme_color`, `lang`, `dir`, `description` | Rec | — |
-| `screenshots`, `shortcuts`, service worker, offline page | C: installable app | — |
+| `favicon.svg` with embedded `prefers-color-scheme: dark` | Required | `<link rel="icon" href="/favicon.svg" type="image/svg+xml">` |
+| `<link rel="icon" href="/favicon.ico" sizes="32x32">` | Required | — |
+| `apple-touch-icon.png` 180×180, opaque, padded | Required | — |
+| `icon-192.png`, `icon-512.png` | Required | `"purpose": "any"` |
+| `icon-mask.png` 512×512 `"purpose": "maskable"`, 409 px safe circle | Conditional (Android installs) | maskable.app |
+| `name`, `short_name`, `icons`, `start_url` | Required | DevTools → Application → Manifest |
+| `id`, `scope`, `display`, `background_color`, `theme_color`, `lang`, `dir`, `description` | Recommended | — |
+| `screenshots`, `shortcuts`, service worker, offline page | Conditional (installable app) | — |
 
 ### 4. Every page's `<head>`
 | Item | Mark | Notes |
 |---|---|---|
-| `<!doctype html>`; `<html lang dir>` | R | — |
-| `<meta charset="utf-8">` first (first 1024 bytes) | R | — |
-| `<meta name="viewport" content="width=device-width, initial-scale=1">` | R | Never `user-scalable=no`/`maximum-scale=1` |
-| Unique `<title>` (~50–60 chars) and meta description (~150–160) | R | — |
-| Exactly one: absolute self-canonical **or** `noindex` | R | Never both |
-| `theme-color` (+ dark `media` variant); `color-scheme` | Rec | — |
-| Icon, apple-touch-icon, manifest links | R | — |
-| `hreflang` incl. `x-default` | C: multiple languages | Reciprocal, absolute |
-| `preload` LCP image/critical font; `preconnect` only to early origins | Rec | — |
-| Speculation Rules prefetch/prerender | Rec | Exclude logout/cart URLs |
-| One `<h1>` per page | Rec | — |
+| `<!doctype html>`; `<html lang dir>` | Required | — |
+| `<meta charset="utf-8">` first (first 1024 bytes) | Required | — |
+| `<meta name="viewport" content="width=device-width, initial-scale=1">` | Required | Never `user-scalable=no`/`maximum-scale=1` |
+| Unique `<title>` (~50–60 chars) and meta description (~150–160) | Required | — |
+| Exactly one: absolute self-canonical **or** `noindex` | Required | Never both |
+| `theme-color` (+ dark `media` variant); `color-scheme` | Recommended | — |
+| Icon, apple-touch-icon, manifest links | Required | — |
+| `hreflang` incl. `x-default` | Conditional (multiple languages) | Reciprocal, absolute |
+| `preload` LCP image/critical font; `preconnect` only to early origins | Recommended | — |
+| Speculation Rules prefetch/prerender | Recommended | Exclude logout/cart URLs |
+| One `<h1>` per page | Recommended | — |
 | Avoid `meta keywords`, `X-UA-Compatible`, `rel="shortcut icon"`, `msapplication-*` | — | Obsolete |
 
 ### 5. Share / social tags
 | Tag | Mark | Notes |
 |---|---|---|
-| `og:type`, `og:site_name`, `og:locale`, `og:title`, `og:description`, `og:url` | R | `og:url` = canonical |
-| `og:image` (absolute HTTPS) + `og:image:alt` | R | 1200×630; JPEG/PNG; <300 KB ideal, ≤5 MB |
-| `og:image:width`, `og:image:height`, `og:image:type` | Rec | — |
-| `twitter:card` = `summary_large_image`; `twitter:image:alt` | R / Rec | — |
-| `twitter:site` | C: X account | — |
-| `og:locale:alternate` | C: multiple languages | — |
-| `article:*`; `fediverse:creator`; `rel="me"` | C | — |
-| Preview tests | R | Facebook Sharing Debugger, LinkedIn Post Inspector, manual sends |
+| `og:type`, `og:site_name`, `og:locale`, `og:title`, `og:description`, `og:url` | Required | `og:url` = canonical |
+| `og:image` (absolute HTTPS) + `og:image:alt` | Required | 1200×630; JPEG/PNG; <300 KB ideal, ≤5 MB |
+| `og:image:width`, `og:image:height`, `og:image:type` | Recommended | — |
+| `twitter:card` = `summary_large_image`; `twitter:image:alt` | Required / Recommended | — |
+| `twitter:site` | Conditional (X account) | — |
+| `og:locale:alternate` | Conditional (multiple languages) | — |
+| `article:*`; `fediverse:creator`; `rel="me"` | Conditional (articles; fediverse profiles) | — |
+| Preview tests | Required | Facebook Sharing Debugger, LinkedIn Post Inspector, manual sends |
 
 ### 6. Structured data (JSON-LD)
 | Type | Mark | Notes |
 |---|---|---|
-| `WebSite` (`name`, `alternateName`, `url`) on home | R | No `SearchAction` needed |
-| `Organization` (`logo`, `sameAs`) | Rec | — |
-| `BreadcrumbList` | Rec: deep sites | — |
-| `Article`/`BlogPosting`, `LocalBusiness`, `Product`, `Event`, `VideoObject` | C | — |
-| Validate | R | Rich Results Test + Schema Markup Validator |
+| `WebSite` (`name`, `alternateName`, `url`) on home | Required | No `SearchAction` needed |
+| `Organization` (`logo`, `sameAs`) | Recommended | — |
+| `BreadcrumbList` | Recommended (deep sites) | — |
+| `LocalBusiness` (`name`, `address`, `telephone`, `openingHoursSpecification`) | Conditional (physical or service-area business) | Details match the business's listings |
+| `Article`/`BlogPosting`, `Product`, `Event`, `VideoObject` | Conditional (matching content) | — |
+| Validate | Required | Rich Results Test + Schema Markup Validator |
 
 ### 7. HTTP headers (pages, 404 and assets)
 | Header | Mark | Value |
 |---|---|---|
-| `Content-Security-Policy` | R | `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests` |
-| `Strict-Transport-Security` | R | Ramp 300 → 86400 → 31536000; then `max-age=63072000; includeSubDomains; preload` |
-| `X-Content-Type-Options` | R | `nosniff` |
-| `Referrer-Policy` | R | `strict-origin-when-cross-origin` |
-| `Permissions-Policy` | R | `camera=(), microphone=(), geolocation=(), payment=(), usb=()` |
-| `Cross-Origin-Opener-Policy` | Rec | `same-origin` |
-| `Cross-Origin-Resource-Policy` | Rec | `same-origin` (`cross-origin` for embeddable assets) |
-| `X-Frame-Options` | Rec | `DENY` |
-| `Reporting-Endpoints` + CSP `report-to` | Rec | Needs a collector |
-| `Cross-Origin-Embedder-Policy` | C: cross-origin isolation | `require-corp` |
+| `Content-Security-Policy` | Required | `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests` |
+| `Strict-Transport-Security` | Required | Ramp 300 → 86400 → 31536000; then `max-age=63072000; includeSubDomains; preload` |
+| `X-Content-Type-Options` | Required | `nosniff` |
+| `Referrer-Policy` | Required | `strict-origin-when-cross-origin` |
+| `Permissions-Policy` | Required | `camera=(), microphone=(), geolocation=(), payment=(), usb=()` |
+| `Cross-Origin-Opener-Policy` | Recommended | `same-origin` |
+| `Cross-Origin-Resource-Policy` | Recommended | `same-origin` (`cross-origin` for embeddable assets) |
+| `X-Frame-Options` | Recommended | `DENY` |
+| `Reporting-Endpoints` + CSP `report-to` | Recommended | Needs a collector |
+| `Cross-Origin-Embedder-Policy` | Conditional (cross-origin isolation) | `require-corp` |
 | `X-XSS-Protection` | Omit (or `0`) | — |
-| No version-leaking `Server`/`X-Powered-By`; no `Set-Cookie` | R | `curl -sI` |
-| Verify | R | MDN HTTP Observatory (A+), on pages **and** the 404\[44\] |
+| No version-leaking `Server`/`X-Powered-By` | Required | `curl -sI` |
+| No `Set-Cookie` | Conditional (no accounts, sessions or consented trackers) | `curl -sI` |
+| Verify | Required | MDN HTTP Observatory (A+), on pages **and** the 404 |
 
 ### 8. Caching and cache busting
 | Item | Mark | Value |
 |---|---|---|
-| Hashed assets (`name.[hash].ext`) | R | `public, max-age=31536000, immutable` |
-| HTML | R | `public, max-age=0, must-revalidate` |
-| Stable-name root files | R | `max-age=86400` or less; `?v=2` on share image when changed |
-| ETag/Last-Modified; correct `Vary: Accept-Encoding` | Rec | — |
-| bfcache eligible (no `unload`, no `no-store` on HTML) | Rec | DevTools → Back/forward cache |
+| Hashed assets (`name.[hash].ext`) | Required | `public, max-age=31536000, immutable` |
+| HTML | Required | `public, max-age=0, must-revalidate` |
+| Stable-name root files | Required | `max-age=86400` or less; `?v=2` on share image when changed |
+| ETag/Last-Modified; correct `Vary: Accept-Encoding` | Recommended | — |
+| bfcache eligible (no `unload`, no `no-store` on HTML) | Recommended | DevTools → Back/forward cache |
 
 ### 9. Redirects and URL policy
 | Item | Mark | Notes |
 |---|---|---|
-| `http` → `https` same host, then www → apex | R | Preload-safe order |
-| Trailing-slash policy matches build output; one 301/308 | R | Never both forms 200 |
-| Legacy URL map, 301s kept indefinitely | C: replacing a site | — |
-| Platform hostname 301s to custom domain or is noindexed | R | `curl -sI https://project.pages.dev` |
-| No chains >1 hop; no internal links to redirects | Rec | lychee, Screaming Frog |
+| `http` → `https` same host, then www → apex | Required | Preload-safe order |
+| Trailing-slash policy matches build output; one 301/308 | Required | Never both forms 200 |
+| Legacy URL map, 301s kept indefinitely | Conditional (replacing a site) | — |
+| Platform hostname 301s to custom domain or is noindexed | Required | `curl -sI` the host's own hostname (`*.pages.dev`, `*.workers.dev`, `*.netlify.app`, `*.vercel.app`) |
+| No chains >1 hop; no internal links to redirects | Recommended | lychee, Screaming Frog |
+| New permanent redirects ship as 302, then switch to 301/308 once verified | Recommended | A cached 301 can't be recalled |
 
 ### 10. DNS and email authentication
 | Record | Mark | Value |
 |---|---|---|
-| Apex A/AAAA (or flattened CNAME) and `www` | R | IPv6 reachable |
-| `CAA` | R | `0 issue "letsencrypt.org"` (+ host's CA); `0 issuewild ";"`; `0 iodef "mailto:…"` |
-| DNSSEC | R | dnsviz.net |
-| No-mail: null MX | R | `MX 0 .` (RFC 7505) |
-| No-mail: SPF | R | `v=spf1 -all` |
-| No-mail: DMARC | R | `v=DMARC1; p=reject; sp=reject; np=reject; adkim=s; aspf=s;` (`rua=` optional) |
-| Wildcard DKIM revocation | Rec | `*._domainkey` TXT `v=DKIM1; p=` |
-| Sending domain: SPF, DKIM 2048-bit, aligned DMARC ramp (`t=y` to test) | C: sends mail | Google/Yahoo/Microsoft bulk rules, one-click unsubscribe |
-| MTA-STS, TLS-RPT, BIMI | C: mail domains | — |
-| No dangling CNAMEs | R | Quarterly review |
+| Apex A/AAAA (or flattened CNAME) and `www` | Required | IPv6 reachable |
+| `CAA` | Required | `0 issue "letsencrypt.org"` (+ host's CA); `0 issuewild ";"`; `0 iodef "mailto:…"` |
+| DNSSEC | Required | dnsviz.net |
+| No-mail: null MX | Conditional (no mail at the domain) | `MX 0 .` (RFC 7505) |
+| No-mail: SPF | Conditional (no mail at the domain) | `v=spf1 -all` |
+| No-mail: DMARC | Conditional (no mail at the domain) | `v=DMARC1; p=reject; sp=reject; np=reject; adkim=s; aspf=s;` (`rua=` optional) |
+| Wildcard DKIM revocation | Recommended | `*._domainkey` TXT `v=DKIM1; p=` |
+| Sending domain: SPF, DKIM 2048-bit, aligned DMARC ramp (`t=y` to test) | Conditional (sends mail) | Google/Yahoo/Microsoft bulk rules, one-click unsubscribe |
+| MTA-STS, TLS-RPT, BIMI | Conditional (mail domains) | — |
+| No dangling CNAMEs | Required | Quarterly review |
 
 ### 11. Build / production optimizations
 | Item | Mark | Notes |
 |---|---|---|
-| Brotli (precompressed) + zstd + gzip fallback | R | `curl -sI -H 'Accept-Encoding: br'` |
-| Minify, tree-shake, code-split, remove unused CSS | R | — |
-| Scripts `defer`/`type="module"`; no render-blocking third parties | R | — |
-| AVIF/WebP with JPEG/PNG fallback via `<picture>`; JPEG XL optional | R | — |
-| `srcset` + `sizes`; `width`/`height` on images, video, iframes | R | Prevents CLS |
-| LCP image eager + `fetchpriority="high"`; others `loading="lazy" decoding="async"` | R | — |
-| SVGO; sanitize user SVG | R | — |
-| SVG sprite of `<symbol>`s generated from JSON/YAML; same-origin `<use href="/sprite.[hash].svg#id">` | Rec | External `<use>` fails cross-origin; `viewBox` per symbol; decorative icons `aria-hidden="true"` |
-| Self-hosted WOFF2, subset (pyftsubset/glyphhanger) + `unicode-range`, `font-display: swap`, preload 1–2 files | R | — |
-| Fallback metric overrides (`size-adjust`, `ascent-override`) | Rec | — |
-| Media queries: reduced motion, color scheme, contrast, `forced-colors`, reduced transparency, `print`, `hover`/`pointer` | R | — |
-| Logical properties, container queries, `clamp()`, `dvh`/`svh`, safe-area insets, `@supports` | Rec | Per support policy |
-| Video: `poster`, `preload="none"`, `<track>` captions | C: video | — |
-| Lighthouse CI budgets | Rec | — |
+| Brotli (precompressed) + zstd + gzip fallback | Required | `curl -sI -H 'Accept-Encoding: br'` |
+| Minify, tree-shake, code-split, remove unused CSS | Required | — |
+| Scripts `defer`/`type="module"`; no render-blocking third parties | Required | — |
+| AVIF/WebP with JPEG/PNG fallback via `<picture>`; JPEG XL optional | Required | — |
+| `srcset` + `sizes`; `width`/`height` on images, video, iframes | Required | Prevents CLS |
+| LCP image eager + `fetchpriority="high"`; others `loading="lazy" decoding="async"` | Required | — |
+| SVGO; sanitize user SVG | Required | — |
+| SVG sprite of `<symbol>`s generated from JSON/YAML; same-origin `<use href="/sprite.[hash].svg#id">` | Recommended | External `<use>` fails cross-origin; `viewBox` per symbol; decorative icons `aria-hidden="true"` |
+| Self-hosted WOFF2, subset (pyftsubset/glyphhanger) + `unicode-range`, `font-display: swap`, preload 1–2 files | Required | — |
+| Fallback metric overrides (`size-adjust`, `ascent-override`) | Recommended | — |
+| Media queries: reduced motion, color scheme, contrast, `forced-colors`, reduced transparency, `print`, `hover`/`pointer` | Required | — |
+| Logical properties, container queries, `clamp()`, `dvh`/`svh`, safe-area insets, `@supports` | Recommended | Per support policy |
+| Video: `poster`, `preload="none"`, `<track>` captions | Conditional (video) | — |
+| Lighthouse CI budgets | Recommended | — |
 
 ### 12. Accessibility checks
 | Check | Mark | Tool |
 |---|---|---|
-| Skip link; landmarks; logical headings | R | Keyboard, axe |
-| Visible focus, not obscured (2.4.11); no keyboard traps | R | Keyboard |
-| Targets ≥24×24 CSS px (2.5.8) | R | Manual |
-| Dragging alternative (2.5.7) | C: drag UI | Manual |
-| Accessible authentication (3.3.8) | C: login | Manual |
-| Redundant entry (3.3.7); consistent help (3.2.6) | R | Manual |
-| Labels, error identification and suggestions | R | axe, screen reader |
-| Alt text; captions/transcripts | R / C: media | WAVE |
-| Contrast ≥4.5:1 text, ≥3:1 large text/UI | R | axe |
-| Reflow at 320 CSS px; 200% text; 400% zoom | R | Browser |
-| `lang` on page and passages; accessible names | R | axe |
-| Automated CI scan | R | axe-core, Pa11y, Lighthouse |
-| Screen readers: NVDA, VoiceOver (macOS/iOS), TalkBack | R | Manual |
+| Skip link; landmarks; logical headings | Required | Keyboard, axe |
+| Visible focus, not obscured (2.4.11); no keyboard traps | Required | Keyboard |
+| Targets ≥24×24 CSS px (2.5.8) | Required | Manual |
+| Dragging alternative (2.5.7) | Conditional (drag UI) | Manual |
+| Accessible authentication (3.3.8) | Conditional (login) | Manual |
+| Redundant entry (3.3.7); consistent help (3.2.6) | Required | Manual |
+| Labels, error identification and suggestions | Required | axe, screen reader |
+| Status messages announced without moving focus (4.1.3) | Required | Screen reader |
+| Alt text; captions/transcripts | Required / Conditional (media) | WAVE |
+| Downloadable documents tagged and readable, or an HTML equivalent | Conditional (PDFs, office files) | PAC, screen reader |
+| Contrast ≥4.5:1 text, ≥3:1 large text/UI | Required | axe |
+| Reflow at 320 CSS px; 200% text; 400% zoom | Required | Browser |
+| Text spacing overrides lose no content (1.4.12) | Required | Bookmarklet |
+| Moving or auto-updating content can be paused; time limits can be extended (2.2.1, 2.2.2) | Conditional (carousels, timers, auto-refresh) | Manual |
+| Nothing flashes more than three times a second (2.3.1) | Required | Manual |
+| `lang` on page and passages; accessible names | Required | axe |
+| Automated CI scan | Required | axe-core, Pa11y, Lighthouse |
+| Screen readers: NVDA, VoiceOver (macOS/iOS), TalkBack | Required | Manual |
 
 ### 13. Privacy and consent checks
 | Check | Mark | Notes |
 |---|---|---|
-| No cookies/non-essential storage → no banner | R (this setup) | DevTools; `curl -sI` |
-| Host injections off (Cloudflare Email Obfuscation, Rocket Loader, Web Analytics auto-inject, Zaraz, bot cookies; Netlify snippets) | R | View-source for `cdn-cgi` |
-| Cookieless analytics (Plausible, Fathom, Umami, GoatCounter, Cloudflare Web Analytics) or consent-gated | R | — |
-| Consent banner with equal "Reject all"; Consent Mode v2 for Google tags | C: non-essential trackers | — |
-| Honor `Sec-GPC: 1` | C: US covered states | — |
-| No third-party fonts/embeds before consent | R (EU) | — |
-| DPAs, retention schedule, DSAR process | C: personal data | — |
+| No cookies/non-essential storage → no banner | Conditional (site sets none) | DevTools; `curl -sI` |
+| Host injections off (Cloudflare Email Obfuscation, Rocket Loader, Web Analytics auto-inject, Zaraz, bot cookies; Netlify snippets) | Required | View-source for `cdn-cgi` |
+| Cookieless analytics (Plausible, Fathom, Umami, GoatCounter, Cloudflare Web Analytics) or consent-gated | Required | — |
+| Consent banner with equal "Reject all"; Consent Mode v2 for Google tags | Conditional (non-essential trackers) | — |
+| Honor `Sec-GPC: 1` | Conditional (US covered states) | — |
+| No third-party fonts/embeds before consent | Required (EU) | — |
+| DPAs, retention schedule, DSAR process | Conditional (personal data) | — |
 
 ### 14. Pre-launch
 | Check | Mark |
 |---|---|
-| Staging behind auth + `X-Robots-Tag: noindex` | R |
-| Content freeze; proofread; legal approval | R |
-| Redirect map tested | C: replacing a site |
-| DNS TTLs lowered to 300 s 24–48 h ahead | C: DNS change |
-| TLS for apex + www; auto-renewal confirmed | R |
-| Nu HTML Checker, lychee, axe, Lighthouse, device and AT matrix | R |
-| Forms and emails tested end to end | C: forms |
-| Search Console + Bing Webmaster Tools verified | R |
-| Backups, rollback, launch owner, go/no-go | R |
+| Staging behind auth + `X-Robots-Tag: noindex` | Required |
+| Content freeze; proofread; legal approval | Required |
+| No placeholder text, sample data, default icons or `localhost`/staging URLs remain | Required |
+| Redirect map tested | Conditional (replacing a site) |
+| DNS TTLs lowered to 300 s 24–48 h ahead | Conditional (DNS change) |
+| Full DNS zone exported; mail and verification records recreated before a nameserver move, then mail tested both ways | Conditional (nameserver change) |
+| `DS` record removed and expired before a nameserver move, unless DNSSEC keys are migrated | Conditional (nameserver change with DNSSEC) |
+| Registrar transfer done before any change to registrant details (a change can start a transfer lock, often 60 days) | Conditional (registrar transfer) |
+| TLS for apex + www; auto-renewal confirmed | Required |
+| Nu HTML Checker, lychee, axe, Lighthouse, device and AT matrix | Required |
+| Forms and emails tested end to end | Conditional (forms) |
+| Search Console + Bing Webmaster Tools verified | Required |
+| Backups, rollback, launch owner, go/no-go | Required |
 
 ### 15. Launch day
 | Check | Mark |
 |---|---|
-| Remove noindex/auth; robots.txt and sitemap live | R |
-| Verify redirects, canonical, 404 status, headers, HTTPS, no cookies | R |
-| Platform hostname redirected or noindexed | R |
-| Submit sitemaps; IndexNow | R / Rec |
-| Share previews checked; monitoring on | R |
-| Update listings; announce | C |
+| Remove noindex/auth; robots.txt and sitemap live | Required |
+| Verify redirects, canonical, 404 status, headers, HTTPS, no cookies | Required |
+| The live site is the intended build (a build or commit marker); a failed deploy can leave the old version serving | Recommended |
+| Platform hostname redirected or noindexed | Required |
+| Submit sitemaps; IndexNow | Required / Recommended |
+| Share previews checked; monitoring on | Required |
+| Map and search profiles claimed, or updated to the live URL (e.g. Google Business Profile, Apple Business, Bing Places) | Conditional (the site represents a business) |
+| Announce | Conditional (hard launch) |
 
 ### 16. Post-launch (first 4–8 weeks)
 | Check | Mark |
 |---|---|
-| Daily errors, 404s, uptime; weekly index coverage, CWV, analytics | R |
-| Ramp HSTS; submit to hstspreload.org when ready | Rec |
-| Retrospective; decommission old site (keep redirects) | Rec / C |
+| Daily errors, 404s, uptime; weekly index coverage, CWV, analytics | Required |
+| Ramp HSTS; submit to hstspreload.org when ready | Recommended |
+| Retrospective; decommission old site (keep redirects) | Recommended / Conditional (replacing a site) |
 
 ### 17. Recurring maintenance
 | Cadence | Task |
@@ -499,7 +541,7 @@ A checklist of modern website requirements. Category sections state principles; 
 | Continuous | Dependabot/Renovate; uptime, cert and domain alerts; CSP reports |
 | Monthly | Dependency/CMS updates; link check; 404 and analytics review |
 | Quarterly | Accessibility spot audit; performance vs budgets; DNS review; third-party inventory; restore test; AI-crawler policy |
-| Yearly | `security.txt` renewal; legal pages and accessibility statement; full WCAG audit; content audit; access review |
+| Yearly | `security.txt` renewal; legal pages and accessibility statement; full WCAG audit; content audit; access review; business listings |
 | On change | Re-audit privacy policy after vendor changes; re-test share previews after meta changes |
 
 ---
@@ -509,22 +551,21 @@ A checklist of modern website requirements. Category sections state principles; 
 - **RSL, TDMRep, pay-per-crawl, Web Bot Auth:** watch if licensing content to AI is a goal.
 - **WCAG 3.0:** Working Draft; review yearly.
 - **EN 301 549 v4 (WCAG 2.2):** watch for EU Official Journal citation.
-- **EU Digital Omnibus:** under negotiation; don't change consent practice yet.\[45\]
+- **EU Digital Omnibus:** under negotiation; don't change consent practice yet.
 - **JPEG XL:** make it the first `<picture>` source once Baseline.
 - **Compression dictionaries:** Chromium-only; revisit when Baseline.
-- **Feeds and `hreflang`:** add with a content stream or second language.
 - **Agent discovery (MCP `/.well-known/`, NLWeb, WebMCP, `agents.json`):** no settled standard.
-- **Certificate lifetimes:** 100 days from March 15, 2027; 47 days from March 15, 2029.\[46\]
+- **Certificate lifetimes:** 100 days from March 15, 2027; 47 days from March 15, 2029.
 
 ## Deliberately Skipped
 - `humans.txt`: no consumer.
 - `browserconfig.xml` / `msapplication-*`: Windows tiles obsolete.
-- Safari `mask-icon`: regular favicon used since Safari 12.\[32\]
+- Safari `mask-icon`: regular favicon used since Safari 12.
 - `meta keywords`, `X-UA-Compatible`, `crossdomain.xml`: ignored or Flash-era.
-- `X-XSS-Protection: 1`: harmful.\[47\]
+- `X-XSS-Protection: 1`: harmful.
 - Sitemap ping endpoints: deprecated by Google in 2023.
 - Accessibility overlays: don't deliver conformance.
-- FAQ/HowTo markup for rich results: retired.\[48\]
+- FAQ/HowTo markup for rich results: retired.
 
 ## Open questions
 1. **Apex or www?** Apex is cleaner; www is simpler on CDNs without CNAME flattening.
@@ -533,7 +574,7 @@ A checklist of modern website requirements. Category sections state principles; 
    - Allow search and user-fetch bots (OAI-SearchBot, ChatGPT-User, Claude-SearchBot, Claude-User, PerplexityBot)?
    - Block training bots (GPTBot, ClaudeBot, CCBot, Google-Extended, Applebot-Extended, Meta-ExternalAgent, Bytespider)?
 4. **Analytics:** cookieless (no banner) or GA4 with consent?
-5. **Browser support:** Baseline Widely available (30 months after Newly available) plus exceptions, or browserslist?\[49\]
+5. **Browser support:** Baseline Widely available (30 months after Newly available) plus exceptions, or browserslist?
 6. **Installable PWA?** This decides the maskable icon, screenshots and service worker.
 7. **Jurisdictions:** EU/UK/DACH, US GPC states, or public sector?
 8. **HSTS preload:** are all subdomains HTTPS forever?
