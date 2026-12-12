@@ -5,7 +5,7 @@ This is a general reference for planning, building and auditing websites on any 
 **Notice**: This reference is general information, published free and as is. It is not legal, security, accessibility or compliance advice, and it does not replace a qualified professional where you operate.
 
 ## What is a Website?
-**First principles**: A website is a set of related resources (such as hypertext and images) and interactions reached through web addresses, usually over HTTP(S). It may be public, authenticated, private, local or embedded in an app. A site can publish content, provide a product or service, market an offering, serve as a topic hub or support a wider, multi-surface strategy.
+**First principles**: A website is a set of related resources (such as HTML, CSS, Javascript, image assets, etc.) and interactions reached through web addresses, usually over HTTP(S). A site may be public, authenticated, private, local or embedded in an app. A site can publish content, provide a product or service, market an offering, serve as a topic hub or support a wider, multi-surface product, marketing, and/or communications strategy.
 
 ## Table of contents
 
