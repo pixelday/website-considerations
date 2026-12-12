@@ -2,8 +2,9 @@
 
 This is a general reference for planning, building and auditing websites on any tech stack. The [Scoping questions](#scoping-questions) determine what applies. Add project-specific considerations and turn applicable items into acceptance criteria. No finite checklist covers every project. Laws, standards, browser support and service policies change.
 
-**Notice**: This reference is general information, published free and as is. It is not legal, security, accessibility or compliance advice, and it does not replace a qualified professional where you operate. Marks are the authors' recommendations. A row states a legal requirement only where it names a law, and only as far as that law applies to you. Configuration values are examples: test them on your own systems first, because some (HSTS, DNSSEC, DMARC enforcement, `CAA`, permanent redirects) are slow or impossible to undo. A completed checklist does not establish security, accessibility or legal compliance. To the extent the law allows, the authors and contributors accept no liability for loss arising from its use. Nothing here limits liability that the law does not allow to be limited.
+**Notice**: This reference is general information, published free and as is. It is not legal, security, accessibility or compliance advice, and it does not replace a qualified professional where you operate.
 
+## What is a Website?
 **First principles**: A website is a set of related resources (such as hypertext and images) and interactions reached through web addresses, usually over HTTP(S). It may be public, authenticated, private, local or embedded in an app. A site can publish content, provide a product or service, market an offering, serve as a topic hub or support a wider, multi-surface strategy.
 
 ## Table of contents
@@ -476,6 +477,8 @@ Category sections state principles and the [Detailed checklist](#detailed-checkl
 ---
 
 ## Detailed checklist
+
+**Notice:** Marks are the authors' recommendations. A row states a legal requirement only where it names a law, and only as far as that law applies to you. Configuration values are examples: test them on your own systems first, because some (HSTS, DNSSEC, DMARC enforcement, `CAA`, permanent redirects) are slow or impossible to undo. A completed checklist does not establish security, accessibility or legal compliance. To the extent the law allows, the authors and contributors accept no liability for loss arising from its use. Nothing here limits liability that the law does not allow to be limited.
 
 ### How to use this checklist
 
