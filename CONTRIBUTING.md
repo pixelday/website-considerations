@@ -21,7 +21,7 @@ Contributions are welcome from anywhere. The reference is read in many countries
 - `checklists/` holds lists of checks for a purpose: the baseline profile, the add-on profiles and acceptance bars. A bar lists the checks that a set of tools or methods tests, and a project that chooses it at scoping makes them Required. They cite checks by identifier and restate nothing.
 - `guides/` holds explanations that are not audited: what a website is, worked examples and the editor's notes, which are opinion and say so. A fact in a guide needs a source like anywhere else.
 - `reference/` holds the regulations, the radar, the sources, the evidence pages, the glossary and the index. The full edition links the evidence pages and leaves them out.
-- `reference/index.md` and `website-considerations.md` are generated. Do not edit them. `python3 tools/check.py --build` rewrites both and turns every bare identifier in a hand-written page into a link to its check. After a merge, the repository's workflow does the same on `main`, so an edit made on GitHub's web pages needs no build.
+- `reference/index.md` and `website-considerations.md` are generated. Do not edit them. `python3 tools/check.py --build` rewrites both and turns every bare identifier in a hand-written page into a link to its check. Nothing runs it automatically, so run it after every edit, including one made on GitHub's web pages, and commit what it changes.
 - `CHANGELOG.md` records what changed in each edition.
 
 ## Checks
